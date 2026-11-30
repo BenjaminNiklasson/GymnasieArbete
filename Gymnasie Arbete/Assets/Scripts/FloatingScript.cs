@@ -52,21 +52,24 @@ public class FloatingScript : MonoBehaviour
         if (floating)
         {
             floating = false;
-            pillarScript.filled = true;
+            pillarScript.filled = false;
         }
     }
 
     void OnDropped(SelectExitEventArgs args)
     {
+        Debug.Log("dropped");
         if(pillar != null && !pillarScript.filled)
         {
             floating = true;
             floatPos = new Vector3(pillar.transform.position.x, pillar.transform.position.y + floatHeight, pillar.transform.position.z);
-            pillarScript.filled = false;
+            pillarScript.filled = true;
         }
         else
         {
             //Return to pillar, maybe?
+
+            //Add that it can fall into floating!!!
         }
     }
 }
