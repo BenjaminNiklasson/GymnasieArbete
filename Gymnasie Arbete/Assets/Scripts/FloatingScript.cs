@@ -74,11 +74,11 @@ public class FloatingScript : MonoBehaviour
 
     void OnGrabbed(SelectEnterEventArgs args)
     {
-        objState = ObjState.grabbed;
         if (objState == ObjState.floating)
         {
             pillarScript.filled = false;
         }
+        objState = ObjState.grabbed;
     }
 
     void OnDropped(SelectExitEventArgs args)
