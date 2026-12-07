@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -36,22 +37,13 @@ public class FloatingScript : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        if (objState != ObjState.floating && pillar != null && !pillarScript.filled)
-        {
-            objState = ObjState.floating;
-            floatPos = new Vector3(pillar.transform.position.x, pillar.transform.position.y + floatHeight, pillar.transform.position.z);
-            pillarScript.filled = true;
-        }
-    }
-
     private void FixedUpdate()
     {
         if (objState == ObjState.floating)
         {
             transform.Rotate(new Vector3(0, 1));
             rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
 
             transform.position = floatPos;
         }
@@ -59,10 +51,17 @@ public class FloatingScript : MonoBehaviour
 
     public void EnterPillar(GameObject _pillar)
     {
-        if (objState == ObjState.falling || objState == ObjState.grabbed)
+        if (objState != ObjState.floating)
         {
             pillar = _pillar;
             pillarScript = pillar.GetComponent<ColumnScript>();
+            if(objState != ObjState.grabbed && pillarScript.filled == false)
+            {
+                objState = ObjState.floating;
+                transform.rotation = new Quaternion(0, 0, 0, 0);
+                floatPos = new Vector3(pillar.transform.position.x, pillar.transform.position.y + floatHeight, pillar.transform.position.z);
+                pillarScript.filled = true;
+            }
         }
     }
 
@@ -74,16 +73,24 @@ public class FloatingScript : MonoBehaviour
 
     void OnGrabbed(SelectEnterEventArgs args)
     {
-        if (objState == ObjState.floating)
+        objState = ObjState.grabbed; 
+        if (pillarScript != null)
         {
             pillarScript.filled = false;
         }
-        objState = ObjState.grabbed;
     }
 
     void OnDropped(SelectExitEventArgs args)
     {
         objState = ObjState.falling;
+
+        if (pillar != null && pillarScript.filled == false)
+        {
+            objState = ObjState.floating;
+            transform.rotation = new Quaternion(0, 0, 0, 0);
+            floatPos = new Vector3(pillar.transform.position.x, pillar.transform.position.y + floatHeight, pillar.transform.position.z);
+            pillarScript.filled = true;
+        }
 
         //Return to pillar, maybe?
 
