@@ -2,6 +2,13 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
+enum ObjState
+{
+    floating, 
+    falling, 
+    grabbed
+}
+
 public class FloatingScript : MonoBehaviour
 {
     [SerializeField] float floatHeight = 1f;
@@ -9,7 +16,7 @@ public class FloatingScript : MonoBehaviour
     XRGrabInteractable interactable;
     [SerializeField] GameObject pillar = null;
     Rigidbody rb;
-    [SerializeField] bool floating;
+    [SerializeField] ObjState objState = ObjState.falling;
     ColumnScript pillarScript;
 
     void Start()
@@ -22,11 +29,26 @@ public class FloatingScript : MonoBehaviour
         {
             pillarScript = pillar.GetComponent<ColumnScript>();
         }
+        if (objState == ObjState.floating)
+        {
+            floatPos = new Vector3(pillar.transform.position.x, pillar.transform.position.y + floatHeight, pillar.transform.position.z);
+            pillarScript.filled = true;
+        }
+    }
+
+    private void Update()
+    {
+        if (objState != ObjState.floating && pillar != null && !pillarScript.filled)
+        {
+            objState = ObjState.floating;
+            floatPos = new Vector3(pillar.transform.position.x, pillar.transform.position.y + floatHeight, pillar.transform.position.z);
+            pillarScript.filled = true;
+        }
     }
 
     private void FixedUpdate()
     {
-        if (floating)
+        if (objState == ObjState.floating)
         {
             transform.Rotate(new Vector3(0, 1));
             rb.linearVelocity = Vector3.zero;
@@ -37,8 +59,11 @@ public class FloatingScript : MonoBehaviour
 
     public void EnterPillar(GameObject _pillar)
     {
-        pillar = _pillar;
-        pillarScript = pillar.GetComponent<ColumnScript>();
+        if (objState == ObjState.falling || objState == ObjState.grabbed)
+        {
+            pillar = _pillar;
+            pillarScript = pillar.GetComponent<ColumnScript>();
+        }
     }
 
     public void ExitPillar()
@@ -49,27 +74,19 @@ public class FloatingScript : MonoBehaviour
 
     void OnGrabbed(SelectEnterEventArgs args)
     {
-        if (floating)
+        objState = ObjState.grabbed;
+        if (objState == ObjState.floating)
         {
-            floating = false;
             pillarScript.filled = false;
         }
     }
 
     void OnDropped(SelectExitEventArgs args)
     {
-        Debug.Log("dropped");
-        if(pillar != null && !pillarScript.filled)
-        {
-            floating = true;
-            floatPos = new Vector3(pillar.transform.position.x, pillar.transform.position.y + floatHeight, pillar.transform.position.z);
-            pillarScript.filled = true;
-        }
-        else
-        {
-            //Return to pillar, maybe?
+        objState = ObjState.falling;
 
-            //Add that it can fall into floating!!!
-        }
+        //Return to pillar, maybe?
+
+        //Add that it can fall into floating!!!
     }
 }
