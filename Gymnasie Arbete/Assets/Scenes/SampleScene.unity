@@ -9207,7 +9207,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FloatingScript
   floatHeight: 1
   pillar: {fileID: 1539244955}
-  objState: 1
+  objState: 0
 --- !u!1 &1198760459
 GameObject:
   m_ObjectHideFlags: 0
