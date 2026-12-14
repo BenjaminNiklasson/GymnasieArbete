@@ -41,7 +41,6 @@ public class FloatingScript : MonoBehaviour
     {
         if (objState == ObjState.floating)
         {
-            //transform.Rotate(new Vector3(0,1));
             transform.eulerAngles = new Vector3(0,transform.eulerAngles.y +1);
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
